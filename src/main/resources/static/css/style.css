@@ -1,0 +1,357 @@
+/* ====================================
+   AMÉLIORATIONS RESPONSIVE
+   ==================================== */
+
+/* === RESPONSIVE FONT SIZES === */
+html {
+    font-size: 16px;
+}
+
+@media (max-width: 1200px) {
+    html {
+        font-size: 15px;
+    }
+}
+
+@media (max-width: 992px) {
+    html {
+        font-size: 14px;
+    }
+
+    .navbar-brand {
+        font-size: 1.3rem !important;
+    }
+
+    .navbar-brand i {
+        font-size: 24px !important;
+    }
+}
+
+@media (max-width: 768px) {
+    html {
+        font-size: 14px;
+    }
+
+    .container {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+
+    .card-body {
+        padding: 1.5rem !important;
+    }
+
+    h1, .display-3 {
+        font-size: 1.8rem !important;
+    }
+
+    h2, .display-4 {
+        font-size: 1.5rem !important;
+    }
+
+    h3, .display-5 {
+        font-size: 1.3rem !important;
+    }
+
+    h4 {
+        font-size: 1.2rem !important;
+    }
+
+    h5 {
+        font-size: 1.1rem !important;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        font-size: 0.9rem;
+    }
+
+    .btn-lg {
+        padding: 12px 25px;
+        font-size: 1rem;
+    }
+
+    .navbar-brand {
+        font-size: 1.2rem !important;
+    }
+
+    .navbar-brand i {
+        font-size: 22px !important;
+    }
+}
+
+@media (max-width: 576px) {
+    html {
+        font-size: 13px;
+    }
+
+    .container {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .card-body {
+        padding: 1.25rem !important;
+    }
+
+    h1, .display-3 {
+        font-size: 1.6rem !important;
+    }
+
+    h2, .display-4 {
+        font-size: 1.4rem !important;
+    }
+
+    h3, .display-5 {
+        font-size: 1.2rem !important;
+    }
+
+    h4 {
+        font-size: 1.1rem !important;
+    }
+
+    h5 {
+        font-size: 1rem !important;
+    }
+
+    .btn {
+        padding: 8px 16px;
+        font-size: 0.85rem;
+    }
+
+    .btn-lg {
+        padding: 10px 20px;
+        font-size: 0.95rem;
+    }
+
+    .navbar-brand {
+        font-size: 1.1rem !important;
+    }
+
+    .navbar-brand span {
+        font-size: 1rem !important;
+    }
+
+    .navbar-brand i {
+        font-size: 20px !important;
+    }
+
+    /* Tables responsive */
+    .table {
+        font-size: 0.85rem;
+    }
+
+    .table td, .table th {
+        padding: 10px 8px;
+    }
+
+    /* Badges smaller */
+    .badge {
+        font-size: 0.75rem;
+        padding: 6px 10px;
+    }
+
+    /* Stats cards */
+    .stat-icon {
+        width: 50px !important;
+        height: 50px !important;
+        font-size: 20px !important;
+    }
+}
+
+/* === MOBILE NAVBAR FIXES === */
+@media (max-width: 991px) {
+    .navbar-collapse {
+        background: rgba(102, 126, 234, 0.98);
+        padding: 20px;
+        border-radius: 15px;
+        margin-top: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+    }
+
+    .navbar-nav {
+        align-items: flex-start !important;
+    }
+
+    .nav-item {
+        width: 100%;
+        margin: 5px 0;
+    }
+
+    .nav-link {
+        padding: 12px 15px !important;
+        border-radius: 10px;
+        transition: all 0.3s;
+    }
+
+    .nav-link:hover {
+        background: rgba(255,255,255,0.1);
+        transform: translateX(5px);
+    }
+
+    .user-dropdown {
+        width: 100%;
+        margin-left: 0 !important;
+        margin-top: 10px;
+    }
+
+    .user-avatar-btn {
+        width: 40px;
+        height: 40px;
+    }
+
+    .dropdown-menu-custom {
+        position: static !important;
+        width: 100%;
+        margin-top: 10px;
+        transform: none !important;
+    }
+
+    .btn-warning {
+        width: 100%;
+        margin: 10px 0 0 0 !important;
+        text-align: center;
+    }
+}
+
+/* === RESPONSIVE TABLES === */
+@media (max-width: 768px) {
+    .table-responsive {
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    }
+
+    .table {
+        font-size: 0.85rem;
+    }
+
+    .table thead {
+        display: none;
+    }
+
+    .table tbody tr {
+        display: block;
+        margin-bottom: 15px;
+        border: 1px solid #e9ecef;
+        border-radius: 10px;
+        padding: 15px;
+    }
+
+    .table tbody td {
+        display: block;
+        text-align: left;
+        border: none;
+        padding: 8px 0;
+    }
+
+    .table tbody td::before {
+        content: attr(data-label);
+        font-weight: bold;
+        display: inline-block;
+        width: 120px;
+        color: #764ba2;
+    }
+}
+
+/* === RESPONSIVE CARDS === */
+@media (max-width: 768px) {
+    .card {
+        margin-bottom: 20px;
+    }
+
+    .row.g-4 {
+        row-gap: 1rem !important;
+    }
+
+    .col-md-4, .col-md-6, .col-lg-4, .col-lg-6, .col-lg-8 {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+}
+
+/* === RESPONSIVE MODALS === */
+@media (max-width: 576px) {
+    .modal-dialog {
+        margin: 10px;
+    }
+
+    .modal-content {
+        border-radius: 15px;
+    }
+
+    .modal-header,
+    .modal-body,
+    .modal-footer {
+        padding: 20px;
+    }
+}
+
+/* === RESPONSIVE FORMS === */
+@media (max-width: 576px) {
+    .form-control,
+    .form-select {
+        font-size: 1rem;
+        padding: 10px 12px;
+    }
+
+    .form-label {
+        font-size: 0.9rem;
+    }
+}
+
+/* === RESPONSIVE HERO SECTION === */
+@media (max-width: 768px) {
+    .hero-section {
+        padding: 120px 0 80px !important;
+    }
+
+    .hero-section h1 {
+        font-size: 1.8rem !important;
+    }
+
+    .hero-section .lead {
+        font-size: 1rem !important;
+    }
+}
+
+@media (max-width: 576px) {
+    .hero-section {
+        padding: 100px 0 60px !important;
+    }
+
+    .hero-section h1 {
+        font-size: 1.5rem !important;
+    }
+
+    .hero-section .lead {
+        font-size: 0.9rem !important;
+    }
+
+    .stat-card h2 {
+        font-size: 2rem !important;
+    }
+}
+
+/* === FIX OVERFLOW === */
+@media (max-width: 768px) {
+    body {
+        overflow-x: hidden;
+    }
+
+    .container-fluid,
+    .row {
+        overflow-x: hidden;
+    }
+}
+
+/* === RESPONSIVE BREADCRUMB === */
+@media (max-width: 576px) {
+    .breadcrumb {
+        padding: 10px 15px;
+        font-size: 0.85rem;
+    }
+
+    .breadcrumb-item + .breadcrumb-item::before {
+        font-size: 0.75rem;
+    }
+}

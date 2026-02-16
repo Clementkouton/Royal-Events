@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/header :: head('Gestion des Utilisateurs - Royal Events')}"></head>
+
+<body style="background: #f8f9fa;">
+<div th:replace="~{layout/header :: header}"></div>
+
+<div class="container" style="margin-top: 100px; margin-bottom: 50px;">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold mb-2" style="color: #764ba2;">
+                <i class="fas fa-users me-2"></i>Gestion des Utilisateurs
+            </h2>
+            <p class="text-muted mb-0">Liste de tous les clients inscrits sur la plateforme</p>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm" style="border-radius: 20px;">
+                <div class="card-body p-4 text-center">
+                    <h3 class="fw-bold mb-2" style="color: #667eea;" th:text="${utilisateurs != null ? utilisateurs.size() : 0}">0</h3>
+                    <p class="text-muted mb-0">Total Clients</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm" style="border-radius: 20px;">
+                <div class="card-body p-4 text-center">
+                    <h3 class="fw-bold mb-2" style="color: #4caf50;" th:text="${utilisateurs != null ? #lists.size(utilisateurs.?[actif == true]) : 0}">0</h3>
+                    <p class="text-muted mb-0">Comptes Actifs</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm" style="border-radius: 20px;">
+                <div class="card-body p-4 text-center">
+                    <h3 class="fw-bold mb-2" style="color: #f093fb;">
+                        <span th:text="${#temporals.format(#temporals.createNow(), 'MMMM yyyy')}">Mois</span>
+                    </h3>
+                    <p class="text-muted mb-0">Période Actuelle</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerts -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert" style="border-radius: 15px;">
+        <i class="fas fa-check-circle me-2"></i>
+        <span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert" style="border-radius: 15px;">
+        <i class="fas fa-exclamation-circle me-2"></i>
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Users List -->
+    <div class="card border-0 shadow-sm" style="border-radius: 20px;">
+        <div class="card-header bg-white border-0 p-4" style="border-radius: 20px 20px 0 0;">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <h4 class="mb-0 fw-bold" style="color: #764ba2;">
+                    <i class="fas fa-list me-2"></i>Liste des Clients
+                </h4>
+                <div class="input-group mt-3 mt-md-0" style="max-width: 300px;">
+                    <input type="text" class="form-control" placeholder="Rechercher..." id="searchInput" style="border-radius: 15px 0 0 15px;">
+                    <button class="btn btn-outline-secondary" type="button" style="border-radius: 0 15px 15px 0;">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-4">
+            <div th:if="${utilisateurs != null and !utilisateurs.isEmpty()}">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead style="background: #f8f9fa;">
+                        <tr>
+                            <th class="border-0 text-muted fw-semibold">#</th>
+                            <th class="border-0 text-muted fw-semibold">Utilisateur</th>
+                            <th class="border-0 text-muted fw-semibold">Contact</th>
+                            <th class="border-0 text-muted fw-semibold">Date d'inscription</th>
+                            <th class="border-0 text-muted fw-semibold">Statut</th>
+                            <th class="border-0 text-muted fw-semibold text-center">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                        <tr th:each="utilisateur, iterStat : ${utilisateurs}" style="border-bottom: 1px solid #f0f0f0;">
+                            <td><strong th:text="${iterStat.count}">1</strong></td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="user-avatar me-3" style="width: 50px; height: 50px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 20px;">
+                                        <span th:text="${#strings.substring(utilisateur.nom, 0, 1)}">U</span>
+                                    </div>
+                                    <div>
+                                        <strong th:text="${utilisateur.nom}">Nom Utilisateur</strong><br>
+                                        <small class="text-muted" th:text="${utilisateur.email}">email@example.com</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div th:if="${utilisateur.telephone}">
+                                    <i class="fas fa-phone me-2" style="color: #667eea;"></i>
+                                    <span th:text="${utilisateur.telephone}">Téléphone</span>
+                                </div>
+                                <div th:if="${utilisateur.adresse}" class="text-muted small mt-1">
+                                    <i class="fas fa-map-marker-alt me-2"></i>
+                                    <span th:text="${utilisateur.adresse.length() > 30 ? utilisateur.adresse.substring(0, 30) + '...' : utilisateur.adresse}">Adresse</span>
+                                </div>
+                                <div th:if="${!utilisateur.telephone and !utilisateur.adresse}">
+                                    <span class="text-muted">Non renseigné</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div>
+                                    <i class="fas fa-calendar me-1" style="color: #667eea;"></i>
+                                    <span th:text="${#temporals.format(utilisateur.dateCreation, 'dd/MM/yyyy')}">01/01/2024</span>
+                                </div>
+                                <small class="text-muted" th:text="'à ' + ${#temporals.format(utilisateur.dateCreation, 'HH:mm')}">à 10:00</small>
+                            </td>
+                            <td>
+                                        <span class="badge"
+                                              th:classappend="${utilisateur.actif ? 'bg-success' : 'bg-danger'}"
+                                              style="padding: 8px 15px; border-radius: 20px; font-size: 12px;">
+                                            <i class="fas" th:classappend="${utilisateur.actif ? 'fa-check-circle' : 'fa-times-circle'}"></i>
+                                            [[${utilisateur.actif ? 'Actif' : 'Inactif'}]]
+                                        </span>
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group" role="group">
+                                    <a th:href="@{/admin/utilisateurs/{id}(id=${utilisateur.id})}"
+                                       class="btn btn-sm btn-outline-info"
+                                       style="border-radius: 10px 0 0 10px;"
+                                       title="Voir le profil complet">
+                                        <i class="fas fa-eye me-1"></i> Profil
+                                    </a>
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger"
+                                            style="border-radius: 0 10px 10px 0;"
+                                            onclick="confirmDelete([[${utilisateur.id}]], '[[${utilisateur.nom}]]')"
+                                            title="Supprimer l'utilisateur">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div th:if="${utilisateurs == null or utilisateurs.isEmpty()}" class="text-center py-5">
+                <div class="mb-4">
+                    <i class="fas fa-users" style="font-size: 80px; color: #ddd;"></i>
+                </div>
+                <h5 class="text-muted mb-3">Aucun utilisateur trouvé</h5>
+                <p class="text-muted">Les clients inscrits apparaîtront ici</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{layout/footer :: footer}"></div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 20px;">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold" style="color: #764ba2;">
+                    <i class="fas fa-exclamation-triangle me-2" style="color: #dc3545;"></i>
+                    Confirmer la Suppression
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir supprimer l'utilisateur <strong id="userName"></strong> ?</p>
+                <p class="text-danger mb-0">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Cette action supprimera également toutes ses réservations.
+                </p>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border-radius: 15px;">
+                    Annuler
+                </button>
+                <form id="deleteForm" method="post">
+                    <button type="submit" class="btn btn-danger" style="border-radius: 15px;">
+                        <i class="fas fa-trash me-2"></i>Supprimer
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function confirmDelete(id, name) {
+        document.getElementById('userName').textContent = name;
+        document.getElementById('deleteForm').action = '/admin/utilisateurs/' + id + '/delete';
+        new bootstrap.Modal(document.getElementById('deleteModal')).show();
+    }
+
+    // Search functionality
+    document.getElementById('searchInput').addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        document.querySelectorAll('#usersTableBody tr').forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(searchTerm) ? '' : 'none';
+        });
+    });
+
+    // Row hover effect
+    document.querySelectorAll('#usersTableBody tr').forEach(row => {
+        row.addEventListener('mouseenter', function() {
+            this.style.backgroundColor = '#f8f9fa';
+            this.style.transform = 'scale(1.01)';
+            this.style.boxShadow = '0 5px 15px rgba(0,0,0,0.08)';
+        });
+
+        row.addEventListener('mouseleave', function() {
+            this.style.backgroundColor = '';
+            this.style.transform = 'scale(1)';
+            this.style.boxShadow = '';
+        });
+    });
+</script>
+</body>
+</html>

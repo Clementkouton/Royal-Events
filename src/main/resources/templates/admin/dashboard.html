@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout/header :: head('Dashboard Admin - Royal Events')}"></head>
+
+<body style="background: #f8f9fa;">
+<div th:replace="~{layout/header :: header}"></div>
+
+<div class="container" style="margin-top: 100px; margin-bottom: 50px;">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm" style="border-radius: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <div class="card-body p-4 text-white">
+                    <h2 class="mb-2" style="font-family: 'Playfair Display', serif;">
+                        <i class="fas fa-crown me-2" style="color: #ffd700;"></i>
+                        Dashboard Administrateur
+                    </h2>
+                    <p class="mb-0" style="opacity: 0.9;">
+                        <i class="fas fa-clock me-2"></i>
+                        <span th:text="${#temporals.format(#temporals.createNow(), 'dd MMMM yyyy - HH:mm')}"></span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm h-100" style="border-radius: 20px;">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="text-muted mb-2">Total Salles</h6>
+                            <h2 class="mb-0 fw-bold" style="color: #667eea;" th:text="${totalSalles}">0</h2>
+                            <small class="text-success">
+                                <i class="fas fa-arrow-up"></i> Actives
+                            </small>
+                        </div>
+                        <div class="stat-icon" style="width: 60px; height: 60px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 15px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-building text-white" style="font-size: 24px;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm h-100" style="border-radius: 20px;">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="text-muted mb-2">Clients</h6>
+                            <h2 class="mb-0 fw-bold" style="color: #f093fb;" th:text="${totalClients}">0</h2>
+                            <small class="text-success">
+                                <i class="fas fa-arrow-up"></i> Inscrits
+                            </small>
+                        </div>
+                        <div class="stat-icon" style="width: 60px; height: 60px; background: linear-gradient(135deg, #f093fb, #f5576c); border-radius: 15px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-users text-white" style="font-size: 24px;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm h-100" style="border-radius: 20px;">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="text-muted mb-2">Réservations</h6>
+                            <h2 class="mb-0 fw-bold" style="color: #4facfe;" th:text="${totalReservations}">0</h2>
+                            <small class="text-success">
+                                <i class="fas fa-arrow-up"></i> Total
+                            </small>
+                        </div>
+                        <div class="stat-icon" style="width: 60px; height: 60px; background: linear-gradient(135deg, #4facfe, #00f2fe); border-radius: 15px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-calendar-check text-white" style="font-size: 24px;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm h-100" style="border-radius: 20px;">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="text-muted mb-2">En Attente</h6>
+                            <h2 class="mb-0 fw-bold" style="color: #ffd700;" th:text="${reservationsEnAttente}">0</h2>
+                            <small class="text-warning">
+                                <i class="fas fa-clock"></i> À valider
+                            </small>
+                        </div>
+                        <div class="stat-icon" style="width: 60px; height: 60px; background: linear-gradient(135deg, #ffd700, #ffed4e); border-radius: 15px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-hourglass-half text-white" style="font-size: 24px;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3 col-sm-6">
+            <a th:href="@{/admin/salles/nouvelle}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100 quick-action-card" style="border-radius: 20px; transition: all 0.3s;">
+                    <div class="card-body p-4 text-center">
+                        <div class="mb-3">
+                            <i class="fas fa-plus-circle" style="font-size: 40px; color: #667eea;"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2" style="color: #764ba2;">Nouvelle Salle</h5>
+                        <p class="text-muted small mb-0">Ajouter une nouvelle salle de fête</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <a th:href="@{/admin/salles}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100 quick-action-card" style="border-radius: 20px; transition: all 0.3s;">
+                    <div class="card-body p-4 text-center">
+                        <div class="mb-3">
+                            <i class="fas fa-building" style="font-size: 40px; color: #f093fb;"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2" style="color: #764ba2;">Gérer Salles</h5>
+                        <p class="text-muted small mb-0">Voir et modifier les salles</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <a th:href="@{/admin/reservations}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100 quick-action-card" style="border-radius: 20px; transition: all 0.3s;">
+                    <div class="card-body p-4 text-center">
+                        <div class="mb-3">
+                            <i class="fas fa-calendar-alt" style="font-size: 40px; color: #4facfe;"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2" style="color: #764ba2;">Réservations</h5>
+                        <p class="text-muted small mb-0">Valider les réservations</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <a th:href="@{/admin/utilisateurs}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100 quick-action-card" style="border-radius: 20px; transition: all 0.3s;">
+                    <div class="card-body p-4 text-center">
+                        <div class="mb-3">
+                            <i class="fas fa-users-cog" style="font-size: 40px; color: #ffd700;"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2" style="color: #764ba2;">Utilisateurs</h5>
+                        <p class="text-muted small mb-0">Gérer les clients</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Alerts -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert" style="border-radius: 15px;">
+        <i class="fas fa-check-circle me-2"></i>
+        <span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert" style="border-radius: 15px;">
+        <i class="fas fa-exclamation-circle me-2"></i>
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Recent Reservations -->
+    <div class="card border-0 shadow-sm" style="border-radius: 20px;">
+        <div class="card-header bg-white border-0 p-4" style="border-radius: 20px 20px 0 0;">
+            <div class="d-flex justify-content-between align-items-center">
+                <h4 class="mb-0 fw-bold" style="color: #764ba2;">
+                    <i class="fas fa-bell me-2"></i>Réservations en Attente
+                </h4>
+                <span class="badge bg-warning" style="font-size: 14px; padding: 8px 15px; border-radius: 20px;">
+                        <span th:text="${dernieresReservations != null ? dernieresReservations.size() : 0}">0</span> en attente
+                    </span>
+            </div>
+        </div>
+        <div class="card-body p-4">
+            <div th:if="${dernieresReservations != null and !dernieresReservations.isEmpty()}">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead style="background: #f8f9fa;">
+                        <tr>
+                            <th class="border-0 text-muted fw-semibold">Client</th>
+                            <th class="border-0 text-muted fw-semibold">Salle</th>
+                            <th class="border-0 text-muted fw-semibold">Date Demande</th>
+                            <th class="border-0 text-muted fw-semibold">Période</th>
+                            <th class="border-0 text-muted fw-semibold">Montant</th>
+                            <th class="border-0 text-muted fw-semibold text-center">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="reservation : ${dernieresReservations}" style="border-bottom: 1px solid #f0f0f0;">
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="user-avatar me-2" style="width: 40px; height: 40px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600;">
+                                        <span th:text="${#strings.substring(reservation.utilisateur.nom, 0, 1)}">U</span>
+                                    </div>
+                                    <div>
+                                        <strong th:text="${reservation.utilisateur.nom}">Client</strong><br>
+                                        <small class="text-muted" th:text="${reservation.utilisateur.email}">email@example.com</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <i class="fas fa-building me-2" style="color: #667eea;"></i>
+                                <strong th:text="${reservation.salle.nom}">Salle</strong>
+                            </td>
+                            <td>
+                                <small class="text-muted">
+                                    <span th:text="${#temporals.format(reservation.dateReservation, 'dd/MM/yyyy HH:mm')}">01/01/2024</span>
+                                </small>
+                            </td>
+                            <td>
+                                <span th:text="${#temporals.format(reservation.dateDebut, 'dd/MM/yyyy')}">01/01/2024</span>
+                                <i class="fas fa-arrow-right mx-1" style="font-size: 10px;"></i>
+                                <span th:text="${#temporals.format(reservation.dateFin, 'dd/MM/yyyy')}">02/01/2024</span>
+                            </td>
+                            <td>
+                                <strong style="color: #667eea;" th:text="${#numbers.formatDecimal(reservation.montantTotal, 0, 'COMMA', 0, 'POINT')} + ' FCFA'">
+                                    0 FCFA
+                                </strong>
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group" role="group">
+                                    <a th:href="@{/admin/reservations/{id}(id=${reservation.id})}"
+                                       class="btn btn-sm btn-outline-info"
+                                       style="border-radius: 10px 0 0 10px;"
+                                       title="Voir détails">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <form th:action="@{/admin/reservations/{id}/approuver(id=${reservation.id})}"
+                                          method="post"
+                                          class="d-inline">
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-success"
+                                                style="border-radius: 0;"
+                                                title="Approuver">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                    </form>
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger"
+                                            style="border-radius: 0 10px 10px 0;"
+                                            onclick="rejectReservation([[${reservation.id}]])"
+                                            title="Rejeter">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div th:if="${dernieresReservations == null or dernieresReservations.isEmpty()}" class="text-center py-5">
+                <div class="mb-4">
+                    <i class="fas fa-check-circle" style="font-size: 80px; color: #4facfe;"></i>
+                </div>
+                <h5 class="text-muted mb-3">Aucune réservation en attente</h5>
+                <p class="text-muted">Toutes les réservations ont été traitées !</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{layout/footer :: footer}"></div>
+
+<!-- Modal for Rejection -->
+<div class="modal fade" id="rejectModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 20px;">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold" style="color: #764ba2;">
+                    <i class="fas fa-times-circle me-2" style="color: #dc3545;"></i>
+                    Rejeter la Réservation
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="rejectForm" method="post">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="commentaire" class="form-label">Motif du rejet (optionnel)</label>
+                        <textarea class="form-control"
+                                  id="commentaire"
+                                  name="commentaire"
+                                  rows="3"
+                                  placeholder="Expliquez pourquoi cette réservation est rejetée..."
+                                  style="border-radius: 15px;"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border-radius: 15px;">
+                        Annuler
+                    </button>
+                    <button type="submit" class="btn btn-danger" style="border-radius: 15px;">
+                        <i class="fas fa-times me-2"></i>Rejeter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function rejectReservation(id) {
+        const form = document.getElementById('rejectForm');
+        form.action = '/admin/reservations/' + id + '/rejeter';
+        new bootstrap.Modal(document.getElementById('rejectModal')).show();
+    }
+
+    // Hover effects
+    document.querySelectorAll('.quick-action-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-10px)';
+            this.style.boxShadow = '0 20px 50px rgba(0,0,0,0.15)';
+        });
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = '';
+        });
+    });
+</script>
+</body>
+</html>

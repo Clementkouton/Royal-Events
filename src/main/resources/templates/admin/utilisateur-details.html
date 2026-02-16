@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{layout/header :: head('Détails Utilisateur - Royal Events')}"></head>
+
+<body style="background: #f8f9fa;">
+<div th:replace="~{layout/header :: header}"></div>
+
+<div class="container" style="margin-top: 100px; margin-bottom: 50px;">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/admin/dashboard}" style="color: #667eea; text-decoration: none;">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/admin/utilisateurs}" style="color: #667eea; text-decoration: none;">Utilisateurs</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Détails</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Profil Card -->
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm" style="border-radius: 20px;">
+                <div class="card-body p-4 text-center">
+                    <div class="mb-4">
+                        <div class="user-avatar mx-auto" style="width: 120px; height: 120px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 50px; box-shadow: 0 10px 30px rgba(102,126,234,0.3);">
+                            <span th:text="${#strings.substring(utilisateur.nom, 0, 1)}">U</span>
+                        </div>
+                    </div>
+                    <h4 class="fw-bold mb-2" th:text="${utilisateur.nom}">Nom Utilisateur</h4>
+                    <p class="text-muted mb-1" th:text="${utilisateur.email}">email@example.com</p>
+                    <span class="badge"
+                          th:classappend="${utilisateur.actif ? 'bg-success' : 'bg-danger'}"
+                          style="font-size: 14px; padding: 8px 15px; border-radius: 20px;">
+                            <i class="fas" th:classappend="${utilisateur.actif ? 'fa-check-circle' : 'fa-times-circle'}"></i>
+                            [[${utilisateur.actif ? 'Compte Actif' : 'Compte Inactif'}]]
+                        </span>
+
+                    <hr class="my-4">
+
+                    <div class="text-start">
+                        <p class="mb-2">
+                            <i class="fas fa-calendar me-2" style="color: #667eea;"></i>
+                            <small class="text-muted">Membre depuis</small><br>
+                            <strong th:text="${#temporals.format(utilisateur.dateCreation, 'dd MMMM yyyy')}">01 Janvier 2024</strong>
+                        </p>
+                        <p class="mb-2" th:if="${utilisateur.telephone}">
+                            <i class="fas fa-phone me-2" style="color: #667eea;"></i>
+                            <small class="text-muted">Téléphone</small><br>
+                            <strong th:text="${utilisateur.telephone}">-</strong>
+                        </p>
+                        <p class="mb-0" th:if="${utilisateur.adresse}">
+                            <i class="fas fa-map-marker-alt me-2" style="color: #667eea;"></i>
+                            <small class="text-muted">Adresse</small><br>
+                            <strong th:text="${utilisateur.adresse}">-</strong>
+                        </p>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="d-grid gap-2">
+                        <a th:href="@{/admin/utilisateurs}" class="btn btn-outline-secondary" style="border-radius: 15px;">
+                            <i class="fas fa-arrow-left me-2"></i>Retour à la liste
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reservations History -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm" style="border-radius: 20px;">
+                <div class="card-header bg-white border-0 p-4" style="border-radius: 20px 20px 0 0;">
+                    <h5 class="mb-0 fw-bold" style="color: #764ba2;">
+                        <i class="fas fa-history me-2"></i>Historique des Réservations
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div th:if="${reservations != null and !reservations.isEmpty()}">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead style="background: #f8f9fa;">
+                                <tr>
+                                    <th class="border-0 text-muted fw-semibold">Salle</th>
+                                    <th class="border-0 text-muted fw-semibold">Date Demande</th>
+                                    <th class="border-0 text-muted fw-semibold">Période</th>
+                                    <th class="border-0 text-muted fw-semibold">Statut</th>
+                                    <th class="border-0 text-muted fw-semibold">Montant</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="reservation : ${reservations}" style="border-bottom: 1px solid #f0f0f0;">
+                                    <td>
+                                        <i class="fas fa-building me-2" style="color: #667eea;"></i>
+                                        <strong th:text="${reservation.salle.nom}">Salle</strong>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted" th:text="${#temporals.format(reservation.dateReservation, 'dd/MM/yyyy HH:mm')}">01/01/2024</small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            <span th:text="${#temporals.format(reservation.dateDebut, 'dd/MM')}">01/01</span>
+                                            <i class="fas fa-arrow-right mx-1" style="font-size: 10px;"></i>
+                                            <span th:text="${#temporals.format(reservation.dateFin, 'dd/MM/yyyy')}">02/01/2024</span>
+                                        </small>
+                                    </td>
+                                    <td>
+                                            <span class="badge"
+                                                  th:classappend="${reservation.statut == 'APPROUVEE' ? 'bg-success' : (reservation.statut == 'REJETEE' ? 'bg-danger' : 'bg-warning')}"
+                                                  style="padding: 6px 12px; border-radius: 15px; font-size: 11px;">
+                                                [[${reservation.statut}]]
+                                            </span>
+                                    </td>
+                                    <td>
+                                        <strong style="color: #667eea; font-size: 14px;" th:text="${#numbers.formatDecimal(reservation.montantTotal, 0, 'COMMA', 0, 'POINT')} + ' FCFA'">0 FCFA</strong>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div th:if="${reservations == null or reservations.isEmpty()}" class="text-center py-5">
+                        <div class="mb-4">
+                            <i class="fas fa-calendar-times" style="font-size: 60px; color: #ddd;"></i>
+                        </div>
+                        <h6 class="text-muted">Aucune réservation</h6>
+                        <p class="text-muted small">Cet utilisateur n'a pas encore effectué de réservation</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="row g-3 mt-3">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm" style="border-radius: 15px;">
+                        <div class="card-body p-3 text-center">
+                            <h4 class="mb-1 fw-bold" style="color: #667eea;" th:text="${reservations != null ? reservations.size() : 0}">0</h4>
+                            <small class="text-muted">Total Réservations</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm" style="border-radius: 15px;">
+                        <div class="card-body p-3 text-center">
+                            <h4 class="mb-1 fw-bold" style="color: #4caf50;" th:text="${reservations != null ? #lists.size(reservations.?[statut == 'APPROUVEE']) : 0}">0</h4>
+                            <small class="text-muted">Approuvées</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm" style="border-radius: 15px;">
+                        <div class="card-body p-3 text-center">
+                            <h4 class="mb-1 fw-bold" style="color: #ff9800;" th:text="${reservations != null ? #lists.size(reservations.?[statut == 'EN_ATTENTE']) : 0}">0</h4>
+                            <small class="text-muted">En Attente</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{layout/footer :: footer}"></div>
+</body>
+</html>

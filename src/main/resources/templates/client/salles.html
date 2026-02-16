@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout/header :: head('Salles - Royal Events')}"></head>
+
+
+<body>
+<div th:replace="~{layout/header :: header}"></div>
+
+<!-- Hero Section -->
+<section class="hero-section" style="background: linear-gradient(135deg, rgba(102, 126, 234, 0.95), rgba(118, 75, 162, 0.95)), url('https://images.unsplash.com/photo-1519167758481-83f29da8c2b0?w=1920'); background-size: cover; background-position: center; padding: 180px 0 120px; margin-top: 76px;">
+    <div class="container text-white">
+        <div class="row align-items-center">
+            <div class="col-lg-7" data-aos="fade-right">
+                <h1 class="display-3 fw-bold mb-4" style="font-family: 'Playfair Display', serif; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">
+                    Nos Salles<br>
+                    <span style="color: #ffd700;">Disponibles</span>
+                </h1>
+
+
+            </div>
+            <div class="col-lg-5" data-aos="fade-left">
+                <div class="text-center">
+                    <img src="https://fr.freepik.com/photos-gratuite/restaurant-style-luxueux-classique-tables-chaises_7873444.htm#fromView=search&page=1&position=6&uuid=6eb276a9-6067-4e53-b96a-98c8fac21276&query=SALLES+DE+LUXE"
+                         alt="Salle de fête"
+                         class="img-fluid rounded-4 shadow-lg"
+                         style="border: 5px solid rgba(255,255,255,0.3);">
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Salles Section -->
+    <section id="salles" class="py-5" style="padding: 100px 0 !important; background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%);">
+        <div class="container">
+            <div class="text-center mb-5" data-aos="fade-up">
+                <h2 class="display-5 fw-bold mb-3" style="font-family: 'Playfair Display', serif; color: #764ba2;">
+                    Nos Salles de Prestige
+                </h2>
+                <p class="lead text-muted" style="max-width: 700px; margin: 0 auto;">
+                    Explorez notre sélection de salles exceptionnelles pour des moments inoubliables.
+                </p>
+            </div>
+
+            <div class="row g-4" th:if="${salles != null and !salles.isEmpty()}">
+                <div class="col-lg-4 col-md-6" th:each="salle : ${salles}" data-aos="fade-up" data-aos-delay="100">
+                    <div class="card border-0 h-100 shadow-sm" style="border-radius: 20px; overflow: hidden; transition: all 0.3s;">
+                        <div class="position-relative" style="height: 280px; overflow: hidden;">
+                            <img th:src="${salle.imageUrl != null ? salle.imageUrl : 'https://images.unsplash.com/photo-1519167758481-83f29da8c2b0?w=800'}"
+                                 class="card-img-top"
+                                 th:alt="${salle.nom}"
+                                 style="height: 100%; object-fit: cover; transition: transform 0.5s;">
+                            <div class="position-absolute top-0 end-0 m-3">
+                                <span class="badge"
+                                      th:classappend="${salle.disponible ? 'bg-success' : 'bg-danger'}"
+                                      style="border-radius: 20px; padding: 8px 15px; font-size: 12px; font-weight: 600;">
+                                    <i class="fas" th:classappend="${salle.disponible ? 'fa-check-circle' : 'fa-times-circle'}"></i>
+                                    [[${salle.disponible ? 'Disponible' : 'Indisponible'}]]
+                                </span>
+                            </div>
+                            <div class="position-absolute bottom-0 start-0 m-3">
+                                <span class="badge bg-warning text-dark" style="border-radius: 20px; padding: 8px 15px; font-weight: 600;">
+                                    <i class="fas fa-users me-1"></i> [[${salle.capacite}]] personnes
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body p-4">
+                            <h5 class="card-title fw-bold mb-3" style="color: #764ba2; font-size: 1.4rem;" th:text="${salle.nom}">Nom Salle</h5>
+                            <p class="card-text text-muted mb-3" th:text="${salle.description != null ? (salle.description.length() > 100 ? salle.description.substring(0, 100) + '...' : salle.description) : 'Belle salle pour vos événements'}">
+                                Description courte de la salle
+                            </p>
+                            <div class="mb-3">
+                                <p class="mb-2 text-muted">
+                                    <i class="fas fa-map-marker-alt me-2" style="color: #667eea;"></i>
+                                    <span th:text="${salle.localisation}">Localisation</span>
+                                </p>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="text-muted small">À partir de</span>
+                                    <h4 class="mb-0 fw-bold" style="color: #667eea;">
+                                        [[${#numbers.formatDecimal(salle.prixParJour, 0, 'COMMA', 0, 'POINT')}]] FCFA
+                                        <small class="text-muted" style="font-size: 0.8rem;">/jour</small>
+                                    </h4>
+                                </div>
+                                <div sec:authorize="hasAuthority('CLIENT')">
+                                    <a th:href="@{/client/reservations/nouvelle(salleId=${salle.id})}"
+                                       class="btn btn-primary"
+                                       style="border-radius: 25px; padding: 10px 25px; background: linear-gradient(135deg, #667eea, #764ba2); border: none; font-weight: 600;">
+                                        <i class="fas fa-calendar-plus me-1"></i> Réserver
+                                    </a>
+                                </div>
+                                <div sec:authorize="!isAuthenticated()">
+                                    <a th:href="@{/register}"
+                                       class="btn btn-outline-primary"
+                                       style="border-radius: 25px; padding: 10px 25px; border-width: 2px; font-weight: 600;">
+                                        <i class="fas fa-user-plus me-1"></i> S'inscrire
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${salles == null or salles.isEmpty()}" class="text-center py-5" data-aos="fade-up">
+                <div class="mb-4">
+                    <i class="fas fa-building" style="font-size: 80px; color: #ddd;"></i>
+                </div>
+                <h4 class="text-muted">Aucune salle disponible pour le moment</h4>
+                <p class="text-muted">Revenez bientôt pour découvrir nos nouvelles salles !</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Floating Stats -->
+    <div class="container mt-5">
+        <div class="row g-4">
+            <div class="col-md-3 col-6" data-aos="zoom-in" data-aos-delay="100">
+                <div class="stat-card text-center p-4" style="background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); border-radius: 20px; border: 1px solid rgba(255,255,255,0.2);">
+                    <h2 class="fw-bold mb-2" style="color: #ffd700; font-size: 3rem;">50+</h2>
+                    <p class="mb-0" style="opacity: 0.9;">Salles Disponibles</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6" data-aos="zoom-in" data-aos-delay="200">
+                <div class="stat-card text-center p-4" style="background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); border-radius: 20px; border: 1px solid rgba(255,255,255,0.2);">
+                    <h2 class="fw-bold mb-2" style="color: #ffd700; font-size: 3rem;">1000+</h2>
+                    <p class="mb-0" style="opacity: 0.9;">Événements Réussis</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6" data-aos="zoom-in" data-aos-delay="300">
+                <div class="stat-card text-center p-4" style="background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); border-radius: 20px; border: 1px solid rgba(255,255,255,0.2);">
+                    <h2 class="fw-bold mb-2" style="color: #ffd700; font-size: 3rem;">5000+</h2>
+                    <p class="mb-0" style="opacity: 0.9;">Clients Satisfaits</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6" data-aos="zoom-in" data-aos-delay="400">
+                <div class="stat-card text-center p-4" style="background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); border-radius: 20px; border: 1px solid rgba(255,255,255,0.2);">
+                    <h2 class="fw-bold mb-2" style="color: #ffd700; font-size: 3rem;">24/7</h2>
+                    <p class="mb-0" style="opacity: 0.9;">Support Client</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- CTA Section -->
+
+
+<div th:replace="~{layout/footer :: footer}"></div>
+
+<!-- AOS Animation Library -->
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    AOS.init({
+        duration: 1000,
+        once: true
+    });
+
+    // Hover effect for cards
+    document.querySelectorAll('.card, .feature-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-10px)';
+            this.style.boxShadow = '0 20px 50px rgba(0,0,0,0.15)';
+        });
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = '0 10px 40px rgba(0,0,0,0.08)';
+        });
+    });
+
+    // Image zoom on hover
+    document.querySelectorAll('.card img').forEach(img => {
+        img.parentElement.addEventListener('mouseenter', function() {
+            img.style.transform = 'scale(1.1)';
+        });
+        img.parentElement.addEventListener('mouseleave', function() {
+            img.style.transform = 'scale(1)';
+        });
+    });
+</script>
+</body>
+</html>

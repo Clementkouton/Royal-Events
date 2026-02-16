@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/header :: head('Gestion des Réservations - Royal Events')}"></head>
+
+<body style="background: #f8f9fa;">
+<div th:replace="~{layout/header :: header}"></div>
+
+<div class="container" style="margin-top: 100px; margin-bottom: 50px;">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold mb-2" style="color: #764ba2;">
+                <i class="fas fa-calendar-check me-2"></i>Gestion des Réservations
+            </h2>
+            <p class="text-muted mb-0">Validez ou rejetez les demandes de réservation</p>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100" style="border-radius: 20px;">
+                <div class="card-body p-4 text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-calendar-alt" style="font-size: 40px; color: #667eea;"></i>
+                    </div>
+                    <h3 class="fw-bold mb-2" style="color: #667eea;" th:text="${reservations != null ? reservations.size() : 0}">0</h3>
+                    <p class="text-muted mb-0">Total</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100" style="border-radius: 20px;">
+                <div class="card-body p-4 text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-clock" style="font-size: 40px; color: #ff9800;"></i>
+                    </div>
+                    <h3 class="fw-bold mb-2" style="color: #ff9800;" th:text="${reservationsEnAttente != null ? reservationsEnAttente.size() : 0}">0</h3>
+                    <p class="text-muted mb-0">En Attente</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100" style="border-radius: 20px;">
+                <div class="card-body p-4 text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-check-circle" style="font-size: 40px; color: #4caf50;"></i>
+                    </div>
+                    <h3 class="fw-bold mb-2" style="color: #4caf50;" th:text="${reservations != null ? #lists.size(reservations.?[statut == 'APPROUVEE']) : 0}">0</h3>
+                    <p class="text-muted mb-0">Approuvées</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100" style="border-radius: 20px;">
+                <div class="card-body p-4 text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-times-circle" style="font-size: 40px; color: #f44336;"></i>
+                    </div>
+                    <h3 class="fw-bold mb-2" style="color: #f44336;" th:text="${reservations != null ? #lists.size(reservations.?[statut == 'REJETEE']) : 0}">0</h3>
+                    <p class="text-muted mb-0">Rejetées</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerts -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert" style="border-radius: 15px;">
+        <i class="fas fa-check-circle me-2"></i>
+        <span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert" style="border-radius: 15px;">
+        <i class="fas fa-exclamation-circle me-2"></i>
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Tabs Navigation -->
+    <ul class="nav nav-pills mb-4" id="reservationTabs" role="tablist" style="background: white; padding: 10px; border-radius: 20px; box-shadow: 0 5px 20px rgba(0,0,0,0.08);">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="enattente-tab" data-bs-toggle="tab" data-bs-target="#enattente" type="button" role="tab" style="border-radius: 15px; font-weight: 600;">
+                <i class="fas fa-clock me-2"></i>En Attente
+                <span class="badge bg-warning ms-2" th:text="${reservationsEnAttente != null ? reservationsEnAttente.size() : 0}">0</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="toutes-tab" data-bs-toggle="tab" data-bs-target="#toutes" type="button" role="tab" style="border-radius: 15px; font-weight: 600;">
+                <i class="fas fa-list me-2"></i>Toutes les Réservations
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="approuvees-tab" data-bs-toggle="tab" data-bs-target="#approuvees" type="button" role="tab" style="border-radius: 15px; font-weight: 600;">
+                <i class="fas fa-check me-2"></i>Approuvées
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="rejetees-tab" data-bs-toggle="tab" data-bs-target="#rejetees" type="button" role="tab" style="border-radius: 15px; font-weight: 600;">
+                <i class="fas fa-times me-2"></i>Rejetées
+            </button>
+        </li>
+    </ul>
+
+    <!-- Tabs Content -->
+    <div class="tab-content" id="reservationTabsContent">
+        <!-- Tab En Attente -->
+        <div class="tab-pane fade show active" id="enattente" role="tabpanel">
+            <div class="card border-0 shadow-sm" style="border-radius: 20px;">
+                <div class="card-header bg-white border-0 p-4" style="border-radius: 20px 20px 0 0;">
+                    <h5 class="mb-0 fw-bold" style="color: #764ba2;">
+                        <i class="fas fa-hourglass-half me-2"></i>Réservations en Attente de Validation
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div th:if="${reservationsEnAttente != null and !reservationsEnAttente.isEmpty()}">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead style="background: #f8f9fa;">
+                                <tr>
+                                    <th class="border-0 text-muted fw-semibold">Client</th>
+                                    <th class="border-0 text-muted fw-semibold">Salle</th>
+                                    <th class="border-0 text-muted fw-semibold">Date Demande</th>
+                                    <th class="border-0 text-muted fw-semibold">Période</th>
+                                    <th class="border-0 text-muted fw-semibold">Type</th>
+                                    <th class="border-0 text-muted fw-semibold">Invités</th>
+                                    <th class="border-0 text-muted fw-semibold">Montant</th>
+                                    <th class="border-0 text-muted fw-semibold text-center">Actions</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="reservation : ${reservationsEnAttente}" style="border-bottom: 1px solid #f0f0f0;">
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="user-avatar me-2" style="width: 40px; height: 40px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600;">
+                                                <span th:text="${#strings.substring(reservation.utilisateur.nom, 0, 1)}">U</span>
+                                            </div>
+                                            <div>
+                                                <strong th:text="${reservation.utilisateur.nom}">Client</strong><br>
+                                                <small class="text-muted" th:text="${reservation.utilisateur.email}">email@example.com</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <i class="fas fa-building me-2" style="color: #667eea;"></i>
+                                        <strong th:text="${reservation.salle.nom}">Salle</strong>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted" th:text="${#temporals.format(reservation.dateReservation, 'dd/MM/yyyy HH:mm')}">01/01/2024 10:00</small>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <small class="text-muted">Du</small><br>
+                                            <strong th:text="${#temporals.format(reservation.dateDebut, 'dd/MM/yyyy')}">01/01/2024</strong><br>
+                                            <small class="text-muted">Au</small><br>
+                                            <strong th:text="${#temporals.format(reservation.dateFin, 'dd/MM/yyyy')}">02/01/2024</strong>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info" style="border-radius: 15px;" th:text="${reservation.typeEvenement != null ? reservation.typeEvenement : 'Non spécifié'}">Type</span>
+                                    </td>
+                                    <td>
+                                        <i class="fas fa-users me-1" style="color: #667eea;"></i>
+                                        <strong th:text="${reservation.nombreInvites != null ? reservation.nombreInvites : '-'}">-</strong>
+                                    </td>
+                                    <td>
+                                        <strong style="color: #667eea;" th:text="${#numbers.formatDecimal(reservation.montantTotal, 0, 'COMMA', 0, 'POINT')} + ' FCFA'">0 FCFA</strong>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group" role="group">
+                                            <a th:href="@{/admin/reservations/{id}(id=${reservation.id})}"
+                                               class="btn btn-sm btn-outline-info"
+                                               style="border-radius: 10px 0 0 10px;"
+                                               title="Voir détails">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-success"
+                                                    style="border-radius: 0;"
+                                                    onclick="approveReservation([[${reservation.id}]])"
+                                                    title="Approuver">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    style="border-radius: 0 10px 10px 0;"
+                                                    onclick="rejectReservation([[${reservation.id}]])"
+                                                    title="Rejeter">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div th:if="${reservationsEnAttente == null or reservationsEnAttente.isEmpty()}" class="text-center py-5">
+                        <div class="mb-4">
+                            <i class="fas fa-check-circle" style="font-size: 80px; color: #4caf50;"></i>
+                        </div>
+                        <h5 class="text-muted mb-3">Aucune réservation en attente</h5>
+                        <p class="text-muted">Toutes les demandes ont été traitées !</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Toutes -->
+        <div class="tab-pane fade" id="toutes" role="tabpanel">
+            <div class="card border-0 shadow-sm" style="border-radius: 20px;">
+                <div class="card-header bg-white border-0 p-4" style="border-radius: 20px 20px 0 0;">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-bold" style="color: #764ba2;">
+                            <i class="fas fa-list me-2"></i>Toutes les Réservations
+                        </h5>
+                        <div class="input-group" style="max-width: 300px;">
+                            <input type="text" class="form-control" placeholder="Rechercher..." id="searchAllInput" style="border-radius: 15px 0 0 15px;">
+                            <button class="btn btn-outline-secondary" type="button" style="border-radius: 0 15px 15px 0;">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <div th:if="${reservations != null and !reservations.isEmpty()}">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle" id="allReservationsTable">
+                                <thead style="background: #f8f9fa;">
+                                <tr>
+                                    <th class="border-0 text-muted fw-semibold">#</th>
+                                    <th class="border-0 text-muted fw-semibold">Client</th>
+                                    <th class="border-0 text-muted fw-semibold">Salle</th>
+                                    <th class="border-0 text-muted fw-semibold">Période</th>
+                                    <th class="border-0 text-muted fw-semibold">Statut</th>
+                                    <th class="border-0 text-muted fw-semibold">Montant</th>
+                                    <th class="border-0 text-muted fw-semibold text-center">Actions</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="reservation, iterStat : ${reservations}" style="border-bottom: 1px solid #f0f0f0;">
+                                    <td><strong th:text="${iterStat.count}">1</strong></td>
+                                    <td>
+                                        <strong th:text="${reservation.utilisateur.nom}">Client</strong>
+                                    </td>
+                                    <td th:text="${reservation.salle.nom}">Salle</td>
+                                    <td>
+                                        <span th:text="${#temporals.format(reservation.dateDebut, 'dd/MM')}">01/01</span>
+                                        <i class="fas fa-arrow-right mx-1" style="font-size: 10px;"></i>
+                                        <span th:text="${#temporals.format(reservation.dateFin, 'dd/MM/yyyy')}">02/01/2024</span>
+                                    </td>
+                                    <td>
+                                                <span class="badge"
+                                                      th:classappend="${reservation.statut == 'APPROUVEE' ? 'bg-success' : (reservation.statut == 'REJETEE' ? 'bg-danger' : 'bg-warning')}"
+                                                      style="padding: 8px 15px; border-radius: 20px;">
+                                                    <i class="fas" th:classappend="${reservation.statut == 'APPROUVEE' ? 'fa-check-circle' : (reservation.statut == 'REJETEE' ? 'fa-times-circle' : 'fa-clock')}"></i>
+                                                    [[${reservation.statut}]]
+                                                </span>
+                                    </td>
+                                    <td>
+                                        <strong style="color: #667eea;" th:text="${#numbers.formatDecimal(reservation.montantTotal, 0, 'COMMA', 0, 'POINT')} + ' FCFA'">0 FCFA</strong>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group" role="group">
+                                            <a th:href="@{/admin/reservations/{id}(id=${reservation.id})}"
+                                               class="btn btn-sm btn-outline-info"
+                                               style="border-radius: 10px 0 0 10px;">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    style="border-radius: 0 10px 10px 0;"
+                                                    onclick="deleteReservation([[${reservation.id}]])">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div th:if="${reservations == null or reservations.isEmpty()}" class="text-center py-5">
+                        <div class="mb-4">
+                            <i class="fas fa-calendar-times" style="font-size: 80px; color: #ddd;"></i>
+                        </div>
+                        <h5 class="text-muted mb-3">Aucune réservation</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Approuvées -->
+        <div class="tab-pane fade" id="approuvees" role="tabpanel">
+            <div class="card border-0 shadow-sm" style="border-radius: 20px;">
+                <div class="card-header bg-white border-0 p-4" style="border-radius: 20px 20px 0 0;">
+                    <h5 class="mb-0 fw-bold" style="color: #4caf50;">
+                        <i class="fas fa-check-circle me-2"></i>Réservations Approuvées
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div th:if="${reservations != null}">
+                        <div th:with="approuvees=${reservations.?[statut == 'APPROUVEE']}">
+                            <div th:if="${!approuvees.isEmpty()}">
+                                <div class="row g-4">
+                                    <div class="col-md-6" th:each="reservation : ${approuvees}">
+                                        <div class="card border-0 shadow-sm h-100" style="border-radius: 15px; border-left: 4px solid #4caf50;">
+                                            <div class="card-body p-4">
+                                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                                    <h6 class="fw-bold mb-0" th:text="${reservation.salle.nom}">Salle</h6>
+                                                    <span class="badge bg-success" style="border-radius: 15px;">Approuvée</span>
+                                                </div>
+                                                <div class="mb-2">
+                                                    <i class="fas fa-user me-2" style="color: #667eea;"></i>
+                                                    <strong th:text="${reservation.utilisateur.nom}">Client</strong>
+                                                </div>
+                                                <div class="mb-2">
+                                                    <i class="fas fa-calendar me-2" style="color: #667eea;"></i>
+                                                    <span th:text="${#temporals.format(reservation.dateDebut, 'dd/MM/yyyy')} + ' - ' + ${#temporals.format(reservation.dateFin, 'dd/MM/yyyy')}">Dates</span>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <i class="fas fa-money-bill-wave me-2" style="color: #667eea;"></i>
+                                                    <strong style="color: #4caf50;" th:text="${#numbers.formatDecimal(reservation.montantTotal, 0, 'COMMA', 0, 'POINT')} + ' FCFA'">0 FCFA</strong>
+                                                </div>
+                                                <div class="d-flex gap-2">
+                                                    <a th:href="@{/admin/reservations/{id}(id=${reservation.id})}" class="btn btn-sm btn-outline-info flex-fill" style="border-radius: 10px;">
+                                                        <i class="fas fa-eye me-1"></i>Détails
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div th:if="${approuvees.isEmpty()}" class="text-center py-5">
+                                <i class="fas fa-check-circle" style="font-size: 60px; color: #ddd;"></i>
+                                <p class="text-muted mt-3">Aucune réservation approuvée</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Rejetées -->
+        <div class="tab-pane fade" id="rejetees" role="tabpanel">
+            <div class="card border-0 shadow-sm" style="border-radius: 20px;">
+                <div class="card-header bg-white border-0 p-4" style="border-radius: 20px 20px 0 0;">
+                    <h5 class="mb-0 fw-bold" style="color: #f44336;">
+                        <i class="fas fa-times-circle me-2"></i>Réservations Rejetées
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div th:if="${reservations != null}">
+                        <div th:with="rejetees=${reservations.?[statut == 'REJETEE']}">
+                            <div th:if="${!rejetees.isEmpty()}">
+                                <div class="row g-4">
+                                    <div class="col-md-6" th:each="reservation : ${rejetees}">
+                                        <div class="card border-0 shadow-sm h-100" style="border-radius: 15px; border-left: 4px solid #f44336;">
+                                            <div class="card-body p-4">
+                                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                                    <h6 class="fw-bold mb-0" th:text="${reservation.salle.nom}">Salle</h6>
+                                                    <span class="badge bg-danger" style="border-radius: 15px;">Rejetée</span>
+                                                </div>
+                                                <div class="mb-2">
+                                                    <i class="fas fa-user me-2" style="color: #667eea;"></i>
+                                                    <strong th:text="${reservation.utilisateur.nom}">Client</strong>
+                                                </div>
+                                                <div class="mb-2">
+                                                    <i class="fas fa-calendar me-2" style="color: #667eea;"></i>
+                                                    <span th:text="${#temporals.format(reservation.dateDebut, 'dd/MM/yyyy')} + ' - ' + ${#temporals.format(reservation.dateFin, 'dd/MM/yyyy')}">Dates</span>
+                                                </div>
+                                                <div class="mb-2" th:if="${reservation.commentaireAdmin}">
+                                                    <i class="fas fa-comment me-2" style="color: #f44336;"></i>
+                                                    <small class="text-muted" th:text="${reservation.commentaireAdmin}">Motif</small>
+                                                </div>
+                                                <div class="d-flex gap-2 mt-3">
+                                                    <a th:href="@{/admin/reservations/{id}(id=${reservation.id})}" class="btn btn-sm btn-outline-info flex-fill" style="border-radius: 10px;">
+                                                        <i class="fas fa-eye me-1"></i>Détails
+                                                    </a>
+                                                    <button type="button" class="btn btn-sm btn-outline-danger" style="border-radius: 10px;" onclick="deleteReservation([[${reservation.id}]])">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div th:if="${rejetees.isEmpty()}" class="text-center py-5">
+                                <i class="fas fa-times-circle" style="font-size: 60px; color: #ddd;"></i>
+                                <p class="text-muted mt-3">Aucune réservation rejetée</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{layout/footer :: footer}"></div>
+
+<!-- Approve Modal -->
+<div class="modal fade" id="approveModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 20px;">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold" style="color: #4caf50;">
+                    <i class="fas fa-check-circle me-2"></i>Approuver la Réservation
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="approveForm" method="post">
+                <div class="modal-body">
+                    <p>Voulez-vous approuver cette réservation ?</p>
+                    <div class="mb-3">
+                        <label for="approveCommentaire" class="form-label">Commentaire (optionnel)</label>
+                        <textarea class="form-control"
+                                  id="approveCommentaire"
+                                  name="commentaire"
+                                  rows="3"
+                                  placeholder="Message pour le client..."
+                                  style="border-radius: 15px;"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border-radius: 15px;">Annuler</button>
+                    <button type="submit" class="btn btn-success" style="border-radius: 15px;">
+                        <i class="fas fa-check me-2"></i>Approuver
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Reject Modal -->
+<div class="modal fade" id="rejectModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 20px;">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold" style="color: #f44336;">
+                    <i class="fas fa-times-circle me-2"></i>Rejeter la Réservation
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="rejectForm" method="post">
+                <div class="modal-body">
+                    <p>Pourquoi rejetez-vous cette réservation ?</p>
+                    <div class="mb-3">
+                        <label for="rejectCommentaire" class="form-label">Motif du rejet *</label>
+                        <textarea class="form-control"
+                                  id="rejectCommentaire"
+                                  name="commentaire"
+                                  rows="3"
+                                  placeholder="Expliquez le motif du rejet..."
+                                  required
+                                  style="border-radius: 15px;"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border-radius: 15px;">Annuler</button>
+                    <button type="submit" class="btn btn-danger" style="border-radius: 15px;">
+                        <i class="fas fa-times me-2"></i>Rejeter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 20px;">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold" style="color: #764ba2;">
+                    <i class="fas fa-exclamation-triangle me-2" style="color: #dc3545;"></i>Confirmer la Suppression
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir supprimer cette réservation ?</p>
+                <p class="text-danger mb-0">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Cette action est irréversible.
+                </p>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border-radius: 15px;">Annuler</button>
+                <form id="deleteForm" method="post">
+                    <button type="submit" class="btn btn-danger" style="border-radius: 15px;">
+                        <i class="fas fa-trash me-2"></i>Supprimer
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function approveReservation(id) {
+        document.getElementById('approveForm').action = '/admin/reservations/' + id + '/approuver';
+        new bootstrap.Modal(document.getElementById('approveModal')).show();
+    }
+
+    function rejectReservation(id) {
+        document.getElementById('rejectForm').action = '/admin/reservations/' + id + '/rejeter';
+        new bootstrap.Modal(document.getElementById('rejectModal')).show();
+    }
+
+    function deleteReservation(id) {
+        document.getElementById('deleteForm').action = '/admin/reservations/' + id + '/delete';
+        new bootstrap.Modal(document.getElementById('deleteModal')).show();
+    }
+
+    // Search functionality
+    document.getElementById('searchAllInput').addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        document.querySelectorAll('#allReservationsTable tbody tr').forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(searchTerm) ? '' : 'none';
+        });
+    });
+</script>
+</body>
+</html>
